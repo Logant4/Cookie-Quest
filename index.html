@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Quest: Interactive Lesson</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --soft: #dbeafe;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --red: #b91c1c;
+      --gold: #f59e0b;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc 45%, #eef2ff);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 12px;
+    }
+
+    .topbar {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 680px;
+    }
+
+    .dashboard {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .dash-item {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .dash-item strong {
+      display: block;
+      color: var(--accent-dark);
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .progress-shell {
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #14b8a6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 18px 54px;
+    }
+
+    .lesson-shell {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 30px;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: none;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .page {
+      display: none;
+      padding: 28px;
+      min-height: 620px;
+    }
+
+    .page.active { display: block; }
+
+    .page-header {
+      margin-bottom: 20px;
+    }
+
+    .page-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-dark);
+      background: var(--soft);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    h2 {
+      margin: 14px 0 8px;
+      font-size: clamp(1.85rem, 4vw, 2.9rem);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    .page-intro {
+      color: var(--muted);
+      max-width: 820px;
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .info-card, .question-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+    }
+
+    .info-card h3, .question-card h3 { margin-top: 0; }
+
+    .info-card p:last-child { margin-bottom: 0; }
+
+    .definition-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .definition-item {
+      border-left: 5px solid var(--accent);
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+
+    .definition-item strong { display: block; margin-bottom: 3px; }
+
+    .question-card { margin-bottom: 14px; }
+    .question-card p { margin-top: 0; }
+
+    label.option {
+      display: block;
+      padding: 11px 12px;
+      margin: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      background: #fff;
+    }
+
+    label.option:hover { border-color: #93c5fd; background: #eff6ff; }
+
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font: inherit;
+      background: white;
+      color: var(--ink);
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .drag-bank, .drop-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .drop-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .drag-item {
+      padding: 11px 12px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      font-weight: 750;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .drag-item:active { cursor: grabbing; }
+
+    .dropzone {
+      min-height: 150px;
+      border: 2px dashed #bfdbfe;
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .dropzone h4 {
+      margin: 0 0 10px;
+      color: var(--accent-dark);
+    }
+
+    .dropzone .drag-item { margin-bottom: 8px; background: white; }
+
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 18px;
+      padding: 14px;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 28px 28px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    button {
+      border: 0;
+      background: var(--accent);
+      color: white;
+      font-weight: 900;
+      border-radius: 15px;
+      padding: 12px 17px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.22);
+      transition: 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); background: var(--accent-dark); }
+    button.secondary { background: white; color: var(--accent-dark); border: 1px solid #bfdbfe; box-shadow: none; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .feedback {
+      margin-top: 12px;
+      border-radius: 16px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .correct { color: var(--green); }
+    .wrong { color: var(--red); }
+
+    .result-box {
+      background: linear-gradient(135deg, #eff6ff, #ecfeff);
+      border: 1px solid #bfdbfe;
+      border-radius: 24px;
+      padding: 26px;
+      text-align: center;
+    }
+
+    .big-score {
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: -0.06em;
+      color: var(--accent-dark);
+      margin: 12px 0;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .summary-table th, .summary-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    .summary-table th { background: #f8fafc; }
+
+    .confetti {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      background: var(--gold);
+      animation: fall 1.8s linear forwards;
+      z-index: 50;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(480deg); opacity: 0; }
+    }
+
+    @media print {
+      body { background: white; }
+      header, .tabs, .nav-row, button { display: none !important; }
+      .lesson-shell { box-shadow: none; border: 0; }
+      .page { display: none !important; }
+      .page.results-page { display: block !important; padding: 0; }
+      .result-box { border: 0; background: white; }
+    }
+
+    @media (max-width: 900px) {
+      .topbar, .content-grid, .match-row, .drop-grid { grid-template-columns: 1fr; }
+      .page { padding: 20px; }
+      .nav-row { padding: 16px 20px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <section class="topbar">
+      <div>
+        <h1>Cookie Quest</h1>
+        <p class="subtitle">An interactive lesson about online cookies, how they work, why websites use them, and how to manage privacy settings.</p>
+      </div>
+      <aside class="dashboard">
+        <div class="dashboard-grid">
+          <div class="dash-item"><strong id="scoreTop">0</strong>score</div>
+          <div class="dash-item"><strong id="pageTop">1/8</strong>page</div>
+          <div class="dash-item"><strong id="rankTop">Rookie</strong>rank</div>
+        </div>
+        <div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div>
+      </aside>
+    </section>
+  </header>
+
+  <main>
+    <section class="lesson-shell">
+      <nav class="tabs" id="tabs"></nav>
+
+      <section class="page active" data-title="Start">
+        <div class="page-header">
+          <span class="page-kicker">🍪 Start</span>
+          <h2>Welcome to the mission</h2>
+          <p class="page-intro">Move through each page, read the information carefully, then answer the questions beside it. At the end, submit your answers and export your results.</p>
+        </div>
+        <div class="content-grid">
+          <article class="info-card">
+            <h3>In the digital age</h3>
+            <p>Our online activities leave behind trails of data, much like breadcrumbs in a forest. One significant aspect of this data collection is through cookies.</p>
+            <p>No, we are not talking about the tasty treats you might have with milk, but rather small pieces of data stored on your device by websites you visit.</p>
+          </article>
+          <article class="question-card">
+            <h3>How to play</h3>
+            <div class="definition-list">
+              <div class="definition-item"><strong>Read</strong>Each page contains the information needed for the questions on that page.</div>
+              <div class="definition-item"><strong>Answer</strong>Use multiple choice, dropdowns, matching, and one drag-and-drop activity.</div>
+              <div class="definition-item"><strong>Export</strong>After submitting, enter your name and download or print your results.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-title="What Are Cookies?">
+        <div class="page-header">
+          <span class="page-kicker">Level 1</span>
+          <h2>What are cookies?</h2>
+          <p class="page-intro">Cookies are tiny files created by websites and stored in your web browser.</p>
+        </div>
+        <div class="content-grid">
+          <article class="info-card">
+            <h3>Tiny files with a memory</h3>
+            <p>Cookies hold small amounts of data related to your interaction with a website. These might include your username, items in your shopping cart, language preferences, or even which pages you have visited.</p>
+            <p>Every time you revisit that website, the browser sends the cookie back to the site, helping it “remember” you.</p>
+          </article>
+          <article>
+            <div class="question-card" data-question="Q1" data-answer="A small data file stored by a website">
+              <h3>Q1. What is an internet cookie?</h3>
+              <label class="option"><input type="radio" name="q1" value="wrong"> A type of computer virus</label>
+              <label class="option"><input type="radio" name="q1" value="correct" data-label="A small data file stored by a website"> A small data file stored by a website</label>
+              <label class="option"><input type="radio" name="q1" value="wrong"> A website design template</label>
+              <label class="option"><input type="radio" name="q1" value="wrong"> A browser update</label>
+            </div>
+            <div class="question-card" data-question="Q2" data-answer="It can remember details such as usernames, shopping cart items, language preferences, or visited pages">
+              <h3>Q2. Which of these could a cookie remember?</h3>
+              <select id="q2" data-label="Q2">
+                <option value="">Choose an answer...</option>
+                <option value="wrong">Only the colour of your keyboard</option>
+                <option value="correct">Username, shopping cart items, language preferences, or visited pages</option>
+                <option value="wrong">Only whether your computer is plugged in</option>
+                <option value="wrong">Only your screen brightness</option>
+              </select>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-title="How They Work">
+        <div class="page-header">
+          <span class="page-kicker">Level 2</span>
+          <h2>How do cookies work?</h2>
+          <p class="page-intro">Cookies help websites recognise you when you return.</p>
+        </div>
+        <div class="content-grid">
+          <article class="info-card">
+            <h3>The browser and website work together</h3>
+            <p>When you visit a website, the website can create a cookie and store it in your browser.</p>
+            <p>Every time you revisit that website, the browser sends the cookie back to the site. This helps the website remember information from your previous visit, such as preferences or activity.</p>
+          </article>
+          <article>
+            <div class="question-card" data-question="Q3" data-answer="The browser stores the cookie and sends it back when the user revisits the website">
+              <h3>Q3. How does an internet cookie work?</h3>
+              <label class="option"><input type="radio" name="q3" value="wrong"> It deletes your browsing history every time you visit a site</label>
+              <label class="option"><input type="radio" name="q3" value="wrong"> It stops websites from remembering anything</label>
+              <label class="option"><input type="radio" name="q3" value="correct" data-label="A website stores a small file in your browser, and your browser sends it back when you revisit"> A website stores a small file in your browser, and your browser sends it back when you revisit</label>
+              <label class="option"><input type="radio" name="q3" value="wrong"> It only works when your device is offline</label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-title="Cookie Types">
+        <div class="page-header">
+          <span class="page-kicker">Level 3</span>
+          <h2>Types of cookies</h2>
+          <p class="page-intro">There are several types of cookies, each with a different purpose.</p>
+        </div>
+        <div class="content-grid">
+          <article class="info-card">
+            <h3>Four common types</h3>
+            <div class="definition-list">
+              <div class="definition-item"><strong>Session Cookies</strong>These are temporary cookies that disappear once you close your browser. Example: a clothing website remembers the items in your basket as you browse different pages. Once you close the browser, the basket is emptied.</div>
+              <div class="definition-item"><strong>Persistent Cookies</strong>These stay on your device for a set period, such as days, weeks, or even years, unless deleted. Example: you stay logged into your email account even after closing the browser.</div>
+              <div class="definition-item"><strong>First-Party Cookies</strong>These are set by the website you are visiting. They are generally used for functionality like remembering login information or preferences. Example: a school’s website remembers your chosen theme or font size.</div>
+              <div class="definition-item"><strong>Third-Party Cookies</strong>These are created by external domains, usually advertisers or social media platforms. They are used for tracking and targeted advertising. Example: you search for trainers on one site, then start seeing trainer adverts on another.</div>
+            </div>
+          </article>
+          <article>
+            <div class="question-card" data-question="Q4" data-answer="Session Cookie">
+              <h3>Q4. Which cookie disappears once you close your browser?</h3>
+              <select id="q4">
+                <option value="">Choose an answer...</option>
+                <option value="wrong">Persistent Cookie</option>
+                <option value="wrong">Third-Party Cookie</option>
+                <option value="correct">Session Cookie</option>
+                <option value="wrong">First-Party Cookie</option>
+              </select>
+            </div>
+            <div class="question-card" data-question="Q5" data-answer="Persistent Cookie">
+              <h3>Q5. Which cookie might keep you logged into your email?</h3>
+              <select id="q5">
+                <option value="">Choose an answer...</option>
+                <option value="wrong">Third-Party Cookie</option>
+                <option value="wrong">Session Cookie</option>
+                <option value="wrong">First-Party Cookie</option>
+                <option value="correct">Persistent Cookie</option>
+              </select>
+            </div>
+            <div class="question-card" data-question="Q6" data-answer="First-party cookies are set by the site you are visiting; third-party cookies are created by external domains">
+              <h3>Q6. What is the difference between first-party and third-party cookies?</h3>
+              <label class="option"><input type="radio" name="q6" value="wrong"> First-party cookies disappear immediately; third-party cookies never disappear</label>
+              <label class="option"><input type="radio" name="q6" value="correct" data-label="First-party cookies are set by the site you are visiting; third-party cookies are created by external domains"> First-party cookies are set by the site you are visiting; third-party cookies are created by external domains</label>
+              <label class="option"><input type="radio" name="q6" value="wrong"> First-party cookies are only for shopping baskets; third-party cookies are only for passwords</label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-title="Why Cookies Are Used">
+        <div class="page-header">
+          <span class="page-kicker">Level 4</span>
+          <h2>Why are cookies used?</h2>
+          <p class="page-intro">Cookies can make websites easier and quicker to use.</p>
+        </div>
+        <div class="content-grid">
+          <article class="info-card">
+            <h3>Cookies help websites</h3>
+            <div class="definition-list">
+              <div class="definition-item"><strong>Personalise your experience</strong>Cookies can remember settings such as language or theme preferences.</div>
+              <div class="definition-item"><strong>Speed up your browsing</strong>They can save you from having to retype the same information each time.</div>
+              <div class="definition-item"><strong>Target advertising</strong>They can show you adverts based on what you have browsed.</div>
+              <div class="definition-item"><strong>Gather analytics</strong>Websites can learn which pages are popular.</div>
+            </div>
+          </article>
+          <article>
+            <div class="question-card" data-question="Q7" data-answer="To personalise your experience">
+              <h3>Q7. Which option is a reason websites use cookies?</h3>
+              <select id="q7">
+                <option value="">Choose an answer...</option>
+                <option value="wrong">To stop pages from loading</option>
+                <option value="wrong">To make websites forget every visitor</option>
+                <option value="correct">To personalise your experience</option>
+                <option value="wrong">To remove all browser settings</option>
+              </select>
+            </div>
+            <div class="question-card" data-question="Q8" data-answer="Cookies can speed up browsing by saving users from retyping information each time">
+              <h3>Q8. How can cookies speed up browsing?</h3>
+              <label class="option"><input type="radio" name="q8" value="wrong"> They make the internet connection physically faster</label>
+              <label class="option"><input type="radio" name="q8" value="wrong"> They close websites automatically</label>
+              <label class="option"><input type="radio" name="q8" value="wrong"> They remove all adverts from every website</label>
+              <label class="option"><input type="radio" name="q8" value="correct" data-label="They can save users from having to retype information each time"> They can save users from having to retype information each time</label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-title="Privacy">
+        <div class="page-header">
+          <span class="page-kicker">Level 5</span>
+          <h2>Privacy concerns</h2>
+          <p class="page-intro">Cookies can improve user experience, but they also raise important privacy questions.</p>
+        </div>
+        <div class="content-grid">
+          <article class="info-card">
+            <h3>Questions cookies can raise</h3>
+            <p>While cookies can improve user experience, they also raise privacy questions.</p>
+            <div class="definition-list">
+              <div class="definition-item"><strong>Data access</strong>Who has access to your data?</div>
+              <div class="definition-item"><strong>Tracking</strong>Are you being tracked across sites?</div>
+              <div class="definition-item"><strong>Sharing</strong>Are your preferences being shared without permission?</div>
+            </div>
+            <p>This is why websites now ask for cookie consent, especially under laws like GDPR in the UK and EU.</p>
+          </article>
+          <article>
+            <div class="question-card" data-question="Q9" data-answer="Because cookies can involve privacy and data choices, especially under laws like GDPR">
+              <h3>Q9. Why do websites ask for your permission to use cookies?</h3>
+              <label class="option"><input type="radio" name="q9" value="wrong"> Because cookies always damage devices</label>
+              <label class="option"><input type="radio" name="q9" value="wrong"> Because cookies can only work if users type a password</label>
+              <label class="option"><input type="radio" name="q9" value="correct" data-label="Because cookies can involve privacy and data choices, especially under laws like GDPR"> Because cookies can involve privacy and data choices, especially under laws like GDPR</label>
+              <label class="option"><input type="radio" name="q9" value="wrong"> Because cookies are the same as real biscuits</label>
+            </div>
+            <div class="question-card" data-question="Q10" data-answer="Being tracked across sites">
+              <h3>Q10. Which is a privacy concern linked to cookies?</h3>
+              <select id="q10">
+                <option value="">Choose an answer...</option>
+                <option value="wrong">The screen becoming too bright</option>
+                <option value="wrong">The browser changing colour by itself</option>
+                <option value="correct">Being tracked across sites</option>
+                <option value="wrong">Websites becoming impossible to open</option>
+              </select>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-title="Managing Cookies">
+        <div class="page-header">
+          <span class="page-kicker">Level 6</span>
+          <h2>Managing cookies</h2>
+          <p class="page-intro">Most browsers let you control cookies in several ways.</p>
+        </div>
+        <div class="content-grid">
+          <article class="info-card">
+            <h3>Browser controls</h3>
+            <p>Most browsers let you view all cookies, delete specific cookies, block third-party cookies, and set custom privacy settings.</p>
+            <p>It is good digital hygiene to check your browser settings regularly.</p>
+          </article>
+          <article>
+            <div class="question-card" data-question="Q11" data-answer="Any two: view all cookies, delete specific cookies, block third-party cookies, set custom privacy settings">
+              <h3>Q11. Choose two ways you can manage or control cookies in your browser.</h3>
+              <select id="q11a">
+                <option value="">First choice...</option>
+                <option value="correct">Delete specific cookies</option>
+                <option value="wrong">Change a website's logo</option>
+                <option value="correct">Block third-party cookies</option>
+                <option value="correct">View all cookies</option>
+                <option value="correct">Set custom privacy settings</option>
+              </select>
+              <br><br>
+              <select id="q11b">
+                <option value="">Second choice...</option>
+                <option value="correct">Set custom privacy settings</option>
+                <option value="correct">View all cookies</option>
+                <option value="wrong">Change a website's logo</option>
+                <option value="correct">Delete specific cookies</option>
+                <option value="correct">Block third-party cookies</option>
+              </select>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-title="Review">
+        <div class="page-header">
+          <span class="page-kicker">Final Level</span>
+          <h2>Review challenge</h2>
+          <p class="page-intro">Use what you have learned to complete the final matching and sorting challenges.</p>
+        </div>
+        <div class="content-grid">
+          <article>
+            <div class="question-card" data-question="Q12" data-answer="Session=B, Persistent=A, First-Party=D, Third-Party=C">
+              <h3>Q12. Match the cookies to their uses</h3>
+              <div class="match-row"><strong>Session Cookie</strong><select id="m1"><option value="">Choose...</option><option value="A">A. Remembers login info for months</option><option value="B">B. Tracks shopping cart during one visit</option><option value="C">C. Comes from another website, like an ad provider</option><option value="D">D. Remembers preferences set on a site</option></select></div>
+              <div class="match-row"><strong>Persistent Cookie</strong><select id="m2"><option value="">Choose...</option><option value="A">A. Remembers login info for months</option><option value="B">B. Tracks shopping cart during one visit</option><option value="C">C. Comes from another website, like an ad provider</option><option value="D">D. Remembers preferences set on a site</option></select></div>
+              <div class="match-row"><strong>First-Party Cookie</strong><select id="m3"><option value="">Choose...</option><option value="A">A. Remembers login info for months</option><option value="B">B. Tracks shopping cart during one visit</option><option value="C">C. Comes from another website, like an ad provider</option><option value="D">D. Remembers preferences set on a site</option></select></div>
+              <div class="match-row"><strong>Third-Party Cookie</strong><select id="m4"><option value="">Choose...</option><option value="A">A. Remembers login info for months</option><option value="B">B. Tracks shopping cart during one visit</option><option value="C">C. Comes from another website, like an ad provider</option><option value="D">D. Remembers preferences set on a site</option></select></div>
+            </div>
+          </article>
+          <article>
+            <div class="question-card" data-question="Q13" data-answer="Pros: Speeds up login, Personalises experience, Speeds up browsing, Helps websites learn popular pages. Cons: Can track browsing across sites, Raises data access concerns, Preferences may be shared without permission, Targeted advertising can follow browsing activity.">
+              <h3>Q13. Pros & cons of internet cookies</h3>
+              <p>Drag each statement into the correct column.</p>
+              <div class="drag-bank" id="dragBank">
+                <div class="drag-item" draggable="true" data-type="pro">Speeds up login</div>
+                <div class="drag-item" draggable="true" data-type="con">Can track browsing across sites</div>
+                <div class="drag-item" draggable="true" data-type="pro">Personalises your experience</div>
+                <div class="drag-item" draggable="true" data-type="pro">Helps websites learn which pages are popular</div>
+                <div class="drag-item" draggable="true" data-type="con">Raises questions about who has access to your data</div>
+                <div class="drag-item" draggable="true" data-type="con">Preferences could be shared without permission</div>
+              </div>
+              <br>
+              <div class="drop-grid">
+                <div class="dropzone" id="pros"><h4>Pros</h4></div>
+                <div class="dropzone" id="cons"><h4>Cons</h4></div>
+              </div>
+            </div>
+            <div class="question-card" data-question="Q14" data-answer="Cookies can be helpful, but users should understand privacy concerns and manage them">
+              <h3>Q14. Overall opinion check</h3>
+              <p>Which balanced opinion best fits the lesson?</p>
+              <select id="q14">
+                <option value="">Choose an answer...</option>
+                <option value="wrong">Cookies are only harmful and have no useful purpose</option>
+                <option value="wrong">Cookies are only used for school websites</option>
+                <option value="correct">Cookies can be helpful, but users should understand privacy concerns and manage them</option>
+                <option value="wrong">Cookies are always safe and never raise privacy questions</option>
+              </select>
+            </div>
+            <button onclick="submitQuiz()">Submit Final Score</button>
+            <button class="secondary" onclick="resetQuiz()">Reset Answers</button>
+            <div id="feedback" class="feedback">Submit your score when you finish the pages.</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page results-page" data-title="Results">
+        <div class="result-box" id="resultBox">
+          <span class="page-kicker">Results</span>
+          <h2 id="reportTitle">Your Cookie Quest rank</h2>
+          <div class="big-score"><span id="finalScore">0</span>/<span class="total-score">23</span></div>
+          <h3 id="finalRank">Rookie</h3>
+          <p id="finalMessage">Complete the questions and submit your final score.</p>
+          <button onclick="exportResults()">Export Results</button>
+          <button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+          <button class="secondary" onclick="goToPage(1)">Review Lesson</button>
+          <div id="answerSummary"></div>
+        </div>
+      </section>
+
+      <div class="nav-row">
+        <button class="secondary" id="prevBtn" onclick="prevPage()">← Previous</button>
+        <button id="nextBtn" onclick="nextPage()">Next →</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const tabs = document.getElementById('tabs');
+    const TOTAL_SCORE = 23;
+    let currentPage = 0;
+    let latestScore = 0;
+    let latestAnswers = [];
+    let lastStudentName = '';
+    let draggedElement = null;
+
+    pages.forEach((page, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'tab' + (i === 0 ? ' active' : '');
+      btn.textContent = `${i + 1}. ${page.dataset.title}`;
+      btn.onclick = () => goToPage(i);
+      tabs.appendChild(btn);
+    });
+
+    function goToPage(index) {
+      currentPage = Math.max(0, Math.min(index, pages.length - 1));
+      pages.forEach((page, i) => page.classList.toggle('active', i === currentPage));
+      Array.from(document.querySelectorAll('.tab')).forEach((tab, i) => tab.classList.toggle('active', i === currentPage));
+      document.getElementById('prevBtn').disabled = currentPage === 0;
+      document.getElementById('nextBtn').disabled = currentPage === pages.length - 1;
+      document.getElementById('pageTop').textContent = `${currentPage + 1}/${pages.length}`;
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextPage() { goToPage(currentPage + 1); }
+    function prevPage() { goToPage(currentPage - 1); }
+
+    function selectedRadio(name) {
+      const selected = document.querySelector(`input[name="${name}"]:checked`);
+      if (!selected) return { score: 0, answer: 'No answer' };
+      return { score: selected.value === 'correct' ? 1 : 0, answer: selected.dataset.label || selected.parentElement.textContent.trim() };
+    }
+
+    function selectedOption(id) {
+      const item = document.getElementById(id);
+      if (!item || !item.value) return { score: 0, answer: 'No answer' };
+      return { score: item.value === 'correct' ? 1 : 0, answer: item.options[item.selectedIndex].text };
+    }
+
+    function addAnswer(list, question, chosen, correct, points, max) {
+      list.push({ question, chosen, correct, points, max });
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      const answers = [];
+
+      const q1 = selectedRadio('q1'); score += q1.score; addAnswer(answers, 'Q1. What is an internet cookie?', q1.answer, 'A small data file stored by a website', q1.score, 1);
+      const q2 = selectedOption('q2'); score += q2.score; addAnswer(answers, 'Q2. Which of these could a cookie remember?', q2.answer, 'Username, shopping cart items, language preferences, or visited pages', q2.score, 1);
+      const q3 = selectedRadio('q3'); score += q3.score; addAnswer(answers, 'Q3. How does an internet cookie work?', q3.answer, 'A website stores a small file in your browser, and your browser sends it back when you revisit', q3.score, 1);
+      const q4 = selectedOption('q4'); score += q4.score; addAnswer(answers, 'Q4. Which cookie disappears once you close your browser?', q4.answer, 'Session Cookie', q4.score, 1);
+      const q5 = selectedOption('q5'); score += q5.score; addAnswer(answers, 'Q5. Which cookie might keep you logged into your email?', q5.answer, 'Persistent Cookie', q5.score, 1);
+      const q6 = selectedRadio('q6'); score += q6.score; addAnswer(answers, 'Q6. What is the difference between first-party and third-party cookies?', q6.answer, 'First-party cookies are set by the site you are visiting; third-party cookies are created by external domains', q6.score, 1);
+      const q7 = selectedOption('q7'); score += q7.score; addAnswer(answers, 'Q7. Which option is a reason websites use cookies?', q7.answer, 'To personalise your experience', q7.score, 1);
+      const q8 = selectedRadio('q8'); score += q8.score; addAnswer(answers, 'Q8. How can cookies speed up browsing?', q8.answer, 'They can save users from having to retype information each time', q8.score, 1);
+      const q9 = selectedRadio('q9'); score += q9.score; addAnswer(answers, 'Q9. Why do websites ask for your permission to use cookies?', q9.answer, 'Because cookies can involve privacy and data choices, especially under laws like GDPR', q9.score, 1);
+      const q10 = selectedOption('q10'); score += q10.score; addAnswer(answers, 'Q10. Which is a privacy concern linked to cookies?', q10.answer, 'Being tracked across sites', q10.score, 1);
+
+      const q11a = selectedOption('q11a');
+      const q11b = selectedOption('q11b');
+      const sameQ11 = document.getElementById('q11a').selectedIndex === document.getElementById('q11b').selectedIndex && document.getElementById('q11a').selectedIndex !== 0;
+      let q11Score = q11a.score + q11b.score;
+      if (sameQ11) q11Score = Math.max(0, q11Score - 1);
+      score += q11Score;
+      addAnswer(answers, 'Q11. Choose two ways you can manage or control cookies', `${q11a.answer}; ${q11b.answer}${sameQ11 ? ' (duplicate choice)' : ''}`, 'Any two different correct browser controls', q11Score, 2);
+
+      const matchAnswers = { m1: 'B', m2: 'A', m3: 'D', m4: 'C' };
+      const matchLabels = { m1: 'Session Cookie', m2: 'Persistent Cookie', m3: 'First-Party Cookie', m4: 'Third-Party Cookie' };
+      let matchScore = 0;
+      const matchChosen = [];
+      Object.keys(matchAnswers).forEach(id => {
+        const el = document.getElementById(id);
+        const chosen = el.value ? el.options[el.selectedIndex].text : 'No answer';
+        matchChosen.push(`${matchLabels[id]}: ${chosen}`);
+        if (el.value === matchAnswers[id]) matchScore++;
+      });
+      score += matchScore;
+      addAnswer(answers, 'Q12. Match the cookies to their uses', matchChosen.join(' | '), 'Session=B, Persistent=A, First-Party=D, Third-Party=C', matchScore, 4);
+
+      const dragResult = scoreDragQuestion();
+      score += dragResult.score;
+      addAnswer(answers, 'Q13. Pros & cons of internet cookies', dragResult.answer, 'Pros and cons sorted into the correct columns', dragResult.score, 6);
+
+      const q14 = selectedOption('q14'); score += q14.score; addAnswer(answers, 'Q14. Overall opinion check', q14.answer, 'Cookies can be helpful, but users should understand privacy concerns and manage them', q14.score, 1);
+
+      latestScore = score;
+      latestAnswers = answers;
+      updateScoreDisplay(score);
+      buildResults();
+      document.getElementById('feedback').innerHTML = buildFeedback(score);
+      if (score >= 18) launchConfetti();
+      goToPage(pages.length - 1);
+    }
+
+    function scoreDragQuestion() {
+      let score = 0;
+      const parts = [];
+      document.querySelectorAll('#pros .drag-item').forEach(item => {
+        parts.push(`Pros: ${item.textContent.trim()}`);
+        if (item.dataset.type === 'pro') score++;
+      });
+      document.querySelectorAll('#cons .drag-item').forEach(item => {
+        parts.push(`Cons: ${item.textContent.trim()}`);
+        if (item.dataset.type === 'con') score++;
+      });
+      document.querySelectorAll('#dragBank .drag-item').forEach(item => parts.push(`Not placed: ${item.textContent.trim()}`));
+      return { score, answer: parts.length ? parts.join(' | ') : 'No answer' };
+    }
+
+    function buildFeedback(score) {
+      if (score >= 20) return '<span class="correct">Excellent!</span> You have a very strong understanding of online cookies.';
+      if (score >= 16) return '<span class="correct">Good work.</span> You understand the main ideas. Review any missed details.';
+      if (score >= 11) return 'You are getting there. Revisit the pages on cookie types, privacy, and controls.';
+      return '<span class="wrong">Keep practising.</span> Read each page again before retrying.';
+    }
+
+    function getRank(score) {
+      if (score >= 20) return 'Cookie Champion';
+      if (score >= 17) return 'Privacy Pro';
+      if (score >= 13) return 'Smart Surfer';
+      if (score >= 8) return 'Browser Apprentice';
+      return 'Rookie';
+    }
+
+    function getResultMessage(score) {
+      if (score >= 20) return 'Top rank. You can explain cookies, types, privacy, consent, and browser controls clearly.';
+      if (score >= 17) return 'Strong result. A quick review should polish the remaining details.';
+      if (score >= 13) return 'Solid progress. Focus on the differences between cookie types and privacy concerns.';
+      if (score >= 8) return 'You have started well. Re-read the lesson pages and try again.';
+      return 'Start again from the first page and use the examples to help you.';
+    }
+
+    function updateScoreDisplay(score) {
+      document.getElementById('scoreTop').textContent = score;
+      document.getElementById('rankTop').textContent = getRank(score).replace('Browser ', '');
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const pageProgress = ((currentPage + 1) / pages.length) * 45;
+      const scoreProgress = (latestScore / TOTAL_SCORE) * 55;
+      document.getElementById('progressBar').style.width = Math.min(100, pageProgress + scoreProgress) + '%';
+    }
+
+    function buildResults() {
+      document.getElementById('finalScore').textContent = latestScore;
+      document.getElementById('finalRank').textContent = getRank(latestScore);
+      document.getElementById('finalMessage').textContent = getResultMessage(latestScore);
+      const rows = latestAnswers.map(a => `<tr><td>${a.question}</td><td>${a.chosen}</td><td>${a.points}/${a.max}</td></tr>`).join('');
+      document.getElementById('answerSummary').innerHTML = `<table class="summary-table"><thead><tr><th>Question</th><th>Your answer</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function exportResults() {
+      if (!latestAnswers.length) submitQuiz();
+      const name = prompt('Enter your name for the results sheet:');
+      if (!name) return;
+      lastStudentName = name;
+      document.getElementById('reportTitle').textContent = `${name}'s Cookie Quest Results`;
+
+      const rows = latestAnswers.map(a => `
+        <tr>
+          <td>${a.question}</td>
+          <td>${a.chosen}</td>
+          <td>${a.correct}</td>
+          <td>${a.points}/${a.max}</td>
+        </tr>`).join('');
+
+      const html = `
+        <!DOCTYPE html>
+        <html><head><meta charset="UTF-8"><title>Cookie Quest Results</title>
+        <style>
+          body{font-family:Arial,sans-serif;color:#1f2937;padding:24px;}
+          h1{color:#1d4ed8;margin-bottom:4px;}
+          .score{font-size:32px;font-weight:bold;color:#1d4ed8;margin:12px 0;}
+          table{width:100%;border-collapse:collapse;margin-top:18px;}
+          th,td{border:1px solid #d1d5db;padding:8px;text-align:left;vertical-align:top;}
+          th{background:#eff6ff;}
+        </style></head>
+        <body>
+          <h1>Cookie Quest Results</h1>
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Rank:</strong> ${getRank(latestScore)}</p>
+          <div class="score">Score: ${latestScore}/${TOTAL_SCORE}</div>
+          <p>${getResultMessage(latestScore)}</p>
+          <table><thead><tr><th>Question</th><th>Student answer</th><th>Correct answer</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table>
+        </body></html>`;
+
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${name.replace(/[^a-z0-9]/gi, '_')}_Cookie_Quest_Results.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('input').forEach(input => input.checked = false);
+      document.querySelectorAll('select').forEach(select => select.selectedIndex = 0);
+      document.querySelectorAll('#pros .drag-item, #cons .drag-item').forEach(item => document.getElementById('dragBank').appendChild(item));
+      latestScore = 0;
+      latestAnswers = [];
+      updateScoreDisplay(0);
+      document.getElementById('feedback').textContent = 'Submit your score when you finish the pages.';
+      document.getElementById('reportTitle').textContent = 'Your Cookie Quest rank';
+      document.getElementById('finalScore').textContent = '0';
+      document.getElementById('finalRank').textContent = 'Rookie';
+      document.getElementById('finalMessage').textContent = 'Complete the questions and submit your final score.';
+      document.getElementById('answerSummary').innerHTML = '';
+      goToPage(0);
+    }
+
+    function launchConfetti() {
+      for (let i = 0; i < 50; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.animationDelay = Math.random() * 0.6 + 's';
+        piece.style.background = ['#f59e0b', '#2563eb', '#14b8a6', '#22c55e'][Math.floor(Math.random() * 4)];
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2400);
+      }
+    }
+
+    function initDragAndDrop() {
+      document.addEventListener('dragstart', e => {
+        if (e.target.classList.contains('drag-item')) {
+          draggedElement = e.target;
+          e.dataTransfer.effectAllowed = 'move';
+        }
+      });
+
+      document.querySelectorAll('.dropzone, #dragBank').forEach(zone => {
+        zone.addEventListener('dragover', e => e.preventDefault());
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          if (draggedElement) zone.appendChild(draggedElement);
+        });
+      });
+    }
+
+    initDragAndDrop();
+    document.querySelectorAll('.total-score').forEach(el => el.textContent = TOTAL_SCORE);
+    goToPage(0);
+  </script>
+</body>
+</html>
